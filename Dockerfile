@@ -53,21 +53,20 @@ COPY config/config.exs config/${MIX_ENV}.exs config/
 RUN mix deps.compile
 RUN mix do tailwind.install --if-missing, esbuild.install --if-missing
 
+COPY assets/package.json assets/package.json
+COPY assets/yarn.lock assets/yarn.lock
+RUN cd assets && yarn install
+
 COPY priv priv
 
 COPY lib lib
 
-COPY assets/package.json assets/package.json
-COPY assets/yarn.lock assets/yarn.lock
-RUN cd assets && yarn install
+RUN mix compile
 
 COPY assets assets
 
 # compile assets
 RUN mix assets.deploy
-
-# Compile the release
-RUN mix compile
 
 # Changes to config/runtime.exs don't require recompiling the code
 COPY config/runtime.exs config/
